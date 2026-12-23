@@ -1,0 +1,21 @@
+{
+  "name": "Métaux Recyclage",
+  "short_name": "Métaux",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1598/1598196.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1598/1598196.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

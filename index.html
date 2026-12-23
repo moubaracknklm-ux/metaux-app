@@ -2,358 +2,1282 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Métaux Recyclage</title>
-  <link rel="manifest" href="./manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1598/1598196.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MétalRecyclage Pro — Achat &amp; Stock</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts : Inter & JetBrains Mono (ticket 80mm) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Courier New', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
+    /* Désactive le rebond de scroll et améliore le touch sur mobile */
     body {
-      background-color: #0f172a;
-      color: #f8fafc;
-      min-height: 100vh;
-      padding: 16px;
-      padding-bottom: 40px;
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    header h1 {
-      font-size: 1.5rem;
-      color: #38bdf8;
-    }
-
-    header p {
-      font-size: 0.85rem;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
-
-    .card {
-      background-color: #1e293b;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      border: 1px solid #334155;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-
-    input, select {
+    /* Styles spécifiques pour le ticket thermique 80 mm */
+    .ticket-80mm {
       width: 100%;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background-color: #0f172a;
-      color: #f8fafc;
-      font-size: 1rem;
+      max-width: 80mm;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #000000;
+      background: #ffffff;
     }
 
-    input:focus, select:focus {
-      outline: none;
-      border-color: #38bdf8;
+    .ticket-dashed {
+      border-top: 1px dashed #000000;
     }
 
-    .total-preview {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background-color: #0f172a;
-      padding: 12px;
-      border-radius: 8px;
-      margin: 14px 0;
-      border: 1px solid #334155;
-    }
+    /* Règles d'impression thermique 80 mm */
+    @media print {
+      @page {
+        size: 80mm auto;
+        margin: 0mm;
+      }
 
-    .total-preview span:first-child {
-      color: #94a3b8;
-      font-size: 0.9rem;
-    }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
 
-    .total-preview span:last-child {
-      color: #4ade80;
-      font-size: 1.25rem;
-      font-weight: bold;
-    }
+      /* Masquer toute l'interface sauf la zone d'impression du reçu */
+      #app-shell,
+      #toast-container,
+      #confirm-modal,
+      .no-print {
+        display: none !important;
+      }
 
-    button {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 8px;
-      background-color: #0284c7;
-      color: #ffffff;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+      #receipt-modal {
+        position: static !important;
+        display: block !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        inset: auto !important;
+        overflow: visible !important;
+      }
 
-    button:active {
-      background-color: #0369a1;
-    }
+      #receipt-modal-card {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: none !important;
+        width: 80mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
 
-    .btn-danger {
-      background-color: transparent;
-      border: 1px solid #ef4444;
-      color: #ef4444;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      width: auto;
-    }
+      #receipt-scroll-area {
+        overflow: visible !important;
+        max-height: none !important;
+        padding: 0 !important;
+      }
 
-    .btn-clear {
-      background-color: #334155;
-      color: #f8fafc;
-      margin-top: 12px;
-      padding: 10px;
-      font-size: 0.9rem;
-    }
+      .ticket-80mm {
+        width: 80mm !important;
+        max-width: 80mm !important;
+        padding: 3mm !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
 
-    .summary-bar {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #334155;
-    }
-
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #334155;
-    }
-
-    .history-item:last-child {
-      border-bottom: none;
-    }
-
-    .history-info strong {
-      display: block;
-      font-size: 0.95rem;
-      color: #f8fafc;
-    }
-
-    .history-info small {
-      color: #94a3b8;
-      font-size: 0.8rem;
-    }
-
-    .history-amount {
-      text-align: right;
-    }
-
-    .history-amount span {
-      display: block;
-      color: #4ade80;
-      font-weight: bold;
-      font-size: 0.95rem;
-      margin-bottom: 4px;
-    }
-
-    .empty-msg {
-      text-align: center;
-      color: #64748b;
-      font-size: 0.9rem;
-      padding: 12px 0;
+      .page-break-cut {
+        page-break-after: always !important;
+        break-after: page !important;
+        display: block !important;
+        margin: 4mm 0 !important;
+      }
     }
   </style>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.error('Erreur Service Worker:', err);
-        });
-      });
-    }
-  </script>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <h1>Métaux Recyclage</h1>
-      <p>Gestion & calcul des transactions (hors ligne)</p>
+<body class="text-slate-900 pb-24">
+
+  <!-- ===================================================================== -->
+  <!-- ENVELOPPE PRINCIPALE DE L'APPLICATION                                 -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="max-w-lg mx-auto min-h-screen bg-slate-100 flex flex-col">
+
+    <!-- EN-TÊTE FIXE -->
+    <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+      <div class="px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center shadow-inner">
+            <!-- Icône Recyclage SVG -->
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold leading-tight tracking-tight">MétalRecyclage Pro</h1>
+            <p id="header-user-label" class="text-[11px] text-slate-300 leading-tight">Admin (Directeur)</p>
+          </div>
+        </div>
+
+        <!-- Indicateur de réseau et file d'attente -->
+        <button id="btn-toggle-sync-bar" onclick="simulateSync()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition active:scale-95 bg-slate-800 border border-slate-700" title="Cliquer pour synchroniser">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="network-text">En ligne</span>
+          <span id="unsynced-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-bold">0</span>
+        </button>
+      </div>
+
+      <!-- Barre d'alerte hors ligne / synchro en attente -->
+      <div id="sync-banner" class="hidden bg-orange-500 text-white px-4 py-1.5 text-xs font-medium flex items-center justify-between">
+        <span id="sync-banner-text">0 achat(s) en attente de synchronisation.</span>
+        <button onclick="simulateSync()" class="underline font-bold ml-2 whitespace-nowrap">Synchroniser</button>
+      </div>
     </header>
 
-    <div class="card">
-      <div class="form-group">
-        <label for="metal">Type de métal</label>
-        <select id="metal">
-          <option value="Cuivre">Cuivre</option>
-          <option value="Aluminium">Aluminium</option>
-          <option value="Fer / Acier">Fer / Acier</option>
-          <option value="Laiton">Laiton</option>
-          <option value="Inox">Inox</option>
-          <option value="Plomb">Plomb</option>
-          <option value="Batteries">Batteries</option>
-        </select>
+    <!-- CONTENU DES ONGLETS -->
+    <main class="flex-1 p-3.5 space-y-4">
+
+      <!-- ================================================================= -->
+      <!-- ONGLET 1 : NOUVEL ACHAT                                           -->
+      <!-- ================================================================= -->
+      <section id="tab-achat" class="space-y-4">
+
+        <!-- Informations générales -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-5 bg-emerald-500 rounded-full"></span>
+              Informations de réception
+            </h2>
+            <span class="text-[11px] font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md" id="next-receipt-preview">REC-2026-0001</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Acheteur</label>
+              <input id="achat-acheteur" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+              <input id="achat-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+            </div>
+          </div>
+
+          <!-- Lieu de réception : Usine ou Parc -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Lieu de réception</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="lieu" value="Parc" checked class="peer sr-only" />
+                <div class="text-center py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">
+                  Parc
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="lieu" value="Usine" class="peer sr-only" />
+                <div class="text-center py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">
+                  Usine
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Fournisseur *</label>
+            <input id="achat-fournisseur" type="text" placeholder="Ex. Moussa Traoré / Société XYZ" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Camion (type)</label>
+              <input id="achat-camion" type="text" placeholder="Ex. Benne Mercedes" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Immatriculation</label>
+              <input id="achat-immat" type="text" placeholder="Ex. 11 KJ 4521 BF" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm uppercase focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Lignes de matériaux -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-5 bg-slate-800 rounded-full"></span>
+              Matériaux achetés
+            </h2>
+            <button type="button" onclick="addMaterialLine()" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-xl transition active:scale-95">
+              + Ajouter ligne
+            </button>
+          </div>
+
+          <div id="materials-container" class="space-y-3"></div>
+        </div>
+
+        <!-- Ajustements (Avance & Autre montant nommé) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2 h-5 bg-orange-500 rounded-full"></span>
+            Avance &amp; Ajustement
+          </h2>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Avance déjà payée (FCFA)</label>
+            <input id="achat-avance" type="number" min="0" inputmode="numeric" placeholder="0" oninput="recalculateTotals()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 space-y-2.5">
+            <label class="block text-xs font-semibold text-slate-600">Autre montant nommé (optionnel)</label>
+            <input id="achat-autre-label" type="text" placeholder="Ex. Transport, Déchargement, Prime..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <div class="grid grid-cols-5 gap-2">
+              <select id="achat-autre-sign" onchange="recalculateTotals()" class="col-span-2 rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm font-bold bg-slate-50 focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="-">Déduire (-)</option>
+                <option value="+">Ajouter (+)</option>
+              </select>
+              <input id="achat-autre-montant" type="number" min="0" inputmode="numeric" placeholder="Montant FCFA" oninput="recalculateTotals()" class="col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Résumé des totaux en temps réel -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-2">
+          <div class="flex justify-between items-center text-sm text-slate-300">
+            <span>Poids total net</span>
+            <span class="font-bold text-white font-mono" id="sum-poids">0 kg</span>
+          </div>
+          <div class="flex justify-between items-center text-sm text-slate-300">
+            <span>Total brut</span>
+            <span class="font-bold text-white font-mono" id="sum-brut">0 FCFA</span>
+          </div>
+          <div class="flex justify-between items-center text-xs text-slate-400">
+            <span>Avance déjà payée</span>
+            <span class="font-mono" id="sum-avance">- 0 FCFA</span>
+          </div>
+          <div id="sum-autre-row" class="hidden flex justify-between items-center text-xs text-slate-400">
+            <span id="sum-autre-label-text">Autre montant</span>
+            <span class="font-mono" id="sum-autre-val">0 FCFA</span>
+          </div>
+          <div class="pt-2.5 mt-2 border-t border-slate-700 flex justify-between items-center">
+            <span class="text-sm font-bold uppercase tracking-wide text-emerald-400">Reste à payer</span>
+            <span class="text-2xl font-extrabold font-mono text-emerald-400" id="sum-reste">0 FCFA</span>
+          </div>
+        </div>
+
+        <!-- Bouton principal d'enregistrement -->
+        <button type="button" onclick="savePurchase()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Enregistrer et générer le reçu
+        </button>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ONGLET 2 : STOCK COMMUN                                           -->
+      <!-- ================================================================= -->
+      <section id="tab-stock" class="hidden space-y-4">
+        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400 uppercase font-semibold">Stock total cumulé</p>
+            <p id="stock-total-kg" class="text-2xl font-extrabold font-mono text-emerald-400">0 kg</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] text-slate-400">Règle de sécurité</p>
+            <p class="text-xs font-semibold text-white">Jamais négatif</p>
+          </div>
+        </div>
+
+        <!-- Formulaire rapide de vente (Sortie de stock) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2 h-5 bg-orange-500 rounded-full"></span>
+            Enregistrer une vente (Sortie de stock)
+          </h2>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Matériau</label>
+            <select id="vente-materiau" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Poids sorti (kg)</label>
+              <input id="vente-poids" type="number" min="0.1" step="any" inputmode="decimal" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Prix de vente (FCFA)</label>
+              <input id="vente-prix" type="number" min="0" inputmode="numeric" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Client</label>
+            <input id="vente-client" type="text" placeholder="Ex. Fonderie du Faso" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+
+          <button type="button" onclick="saveSale()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition active:scale-[0.98]">
+            Valider la sortie de stock
+          </button>
+        </div>
+
+        <!-- Liste du stock actuel par matériau -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <h2 class="text-sm font-bold text-slate-800 mb-3">Stock actuel par matériau</h2>
+          <div id="stock-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ONGLET 3 : HISTORIQUE                                             -->
+      <!-- ================================================================= -->
+      <section id="tab-historique" class="hidden space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-bold text-slate-800">Historique des opérations</h2>
+          <div class="flex gap-1.5">
+            <button onclick="setHistoryFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white">Tout</button>
+            <button onclick="setHistoryFilter('achat')" id="filter-achat" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Achats</button>
+            <button onclick="setHistoryFilter('vente')" id="filter-vente" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Ventes</button>
+          </div>
+        </div>
+
+        <div id="history-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ONGLET 4 : COMPTE, SYNCHRO & EXPORT                               -->
+      <!-- ================================================================= -->
+      <section id="tab-compte" class="hidden space-y-4">
+
+        <!-- Sélecteur de compte employé (simulation de connexion) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="text-sm font-bold text-slate-800">Compte employé actif</h2>
+          <p class="text-xs text-slate-500">Seul le compte <strong>Administrateur</strong> est autorisé à supprimer une opération de l'historique.</p>
+          <select id="account-selector" onchange="changeAccount(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-semibold bg-slate-50 focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="admin">Admin (Directeur) — Droits complets</option>
+            <option value="emp1">Employé 1 (Parc) — Achat / Vente</option>
+            <option value="emp2">Employé 2 (Usine) — Achat / Vente</option>
+          </select>
+        </div>
+
+        <!-- État hors ligne et simulation -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="text-sm font-bold text-slate-800">Réseau &amp; Synchronisation</h2>
+          <div class="flex items-center justify-between text-sm bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="text-slate-600">Statut actuel</span>
+            <span id="compte-network-status" class="font-bold text-emerald-600">En ligne</span>
+          </div>
+          <div class="flex items-center justify-between text-sm bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="text-slate-600">Opérations non synchronisées</span>
+            <span id="compte-unsynced-count" class="font-bold font-mono text-orange-600">0</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="toggleOfflineSimulation()" id="btn-sim-offline" class="py-2.5 px-3 rounded-xl border border-orange-300 bg-orange-50 text-orange-700 font-semibold text-xs transition active:scale-95">
+              Simuler Hors ligne
+            </button>
+            <button type="button" onclick="simulateSync()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-semibold text-xs transition active:scale-95">
+              Synchroniser maintenant
+            </button>
+          </div>
+        </div>
+
+        <!-- Sauvegarde et Exports -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+          <h2 class="text-sm font-bold text-slate-800">Sauvegarde &amp; Exports</h2>
+          <button type="button" onclick="exportCSV()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exporter en Excel / CSV
+          </button>
+          <button type="button" onclick="exportJSON()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            Exporter sauvegarde JSON
+          </button>
+        </div>
+
+        <!-- Données de démonstration -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+          <h2 class="text-sm font-bold text-slate-800">Zone de test</h2>
+          <button type="button" onclick="loadSampleData()" class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition">
+            Charger des données d'exemple
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- BARRE DE NAVIGATION INFÉRIEURE (MOBILE-FIRST)                     -->
+    <!-- ================================================================= -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-lg no-print">
+      <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+        <button onclick="switchTab('achat')" id="nav-achat" class="flex flex-col items-center justify-center gap-1 text-emerald-600 font-bold text-[11px]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Achat
+        </button>
+        <button onclick="switchTab('stock')" id="nav-stock" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          Stock
+        </button>
+        <button onclick="switchTab('historique')" id="nav-historique" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Historique
+        </button>
+        <button onclick="switchTab('compte')" id="nav-compte" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          Compte
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE D'APERÇU ET IMPRESSION DU TICKET THERMIQUE 80 MM               -->
+  <!-- ===================================================================== -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-3">
+    <div id="receipt-modal-card" class="bg-slate-100 rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between no-print">
+        <span class="font-bold text-sm">Aperçu Ticket Thermique 80 mm</span>
+        <button onclick="closeReceiptModal()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
-      <div class="form-group">
-        <label for="weight">Poids (kg)</label>
-        <input type="number" id="weight" step="0.01" min="0" placeholder="Ex: 12.5" />
+      <div id="receipt-scroll-area" class="flex-1 overflow-y-auto p-4 flex flex-col items-center space-y-4">
+        <div id="receipt-content" class="w-full flex flex-col items-center"></div>
       </div>
 
-      <div class="form-group">
-        <label for="price">Prix unitaire (FCFA / kg)</label>
-        <input type="number" id="price" step="1" min="0" placeholder="Ex: 3500" />
+      <div class="p-3 bg-white border-t border-slate-200 flex gap-2 no-print">
+        <button type="button" onclick="window.print()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition active:scale-[0.98]">
+          Imprimer (80 mm / Wi-Fi / PDF)
+        </button>
+        <button type="button" onclick="closeReceiptModal()" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+          Fermer
+        </button>
       </div>
-
-      <div class="total-preview">
-        <span>Total estimé</span>
-        <span id="previewTotal">0 FCFA</span>
-      </div>
-
-      <button type="button" id="addBtn">Enregistrer la transaction</button>
-    </div>
-
-    <div class="card">
-      <div class="summary-bar">
-        <span>Historique (<span id="count">0</span>)</span>
-        <strong>Total : <span id="grandTotal">0 FCFA</span></strong>
-      </div>
-      <div id="historyList">
-        <p class="empty-msg">Aucune transaction enregistrée.</p>
-      </div>
-      <button type="button" class="btn-clear" id="clearBtn" style="display:none;">Tout effacer</button>
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODALE DE CONFIRMATION (SANS UTILISER confirm() NATIF)                -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xs w-full p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900" id="confirm-title">Confirmation</h3>
+      <p class="text-sm text-slate-600" id="confirm-message">Voulez-vous vraiment supprimer cet élément ?</p>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">Annuler</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENEUR DE NOTIFICATIONS TOAST                                      -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm space-y-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIQUE JAVASCRIPT DE L'APPLICATION                                   -->
+  <!-- ===================================================================== -->
   <script>
-    const metalEl = document.getElementById('metal');
-    const weightEl = document.getElementById('weight');
-    const priceEl = document.getElementById('price');
-    const previewTotalEl = document.getElementById('previewTotal');
-    const addBtn = document.getElementById('addBtn');
-    const historyListEl = document.getElementById('historyList');
-    const countEl = document.getElementById('count');
-    const grandTotalEl = document.getElementById('grandTotal');
-    const clearBtn = document.getElementById('clearBtn');
+    // Liste exacte des matériaux demandés
+    const MATERIALS_LIST = [
+      'Fer', 'Acier', 'Carcasse', 'Fonte', 'Cannettes', 'Rad alu',
+      'Alu', 'Cuivre', 'Bronze', 'Zinc', 'Rad bronze',
+      'Petite batterie', 'Grosse batterie', 'Gel batterie', 'Chaussures', 'Autre'
+    ];
 
-    let transactions = JSON.parse(localStorage.getItem('metaux_transactions') || '[]');
+    // Comptes employés simulés
+    const ACCOUNTS = {
+      admin: { id: 'admin', name: 'Admin (Directeur)', role: 'admin' },
+      emp1: { id: 'emp1', name: 'Employé 1 (Parc)', role: 'employe' },
+      emp2: { id: 'emp2', name: 'Employé 2 (Usine)', role: 'employe' }
+    };
 
-    function formatMoney(value) {
-      return Math.round(value).toLocaleString('fr-FR') + ' FCFA';
+    const STORAGE_KEY = 'metal_recyclage_pro_v1';
+
+    let state = {
+      currentAccount: 'admin',
+      simulatedOffline: false,
+      seq: 1,
+      transactions: [] // { id, type: 'achat'|'vente', synced, ... }
+    };
+
+    let historyFilter = 'all';
+    let lineCounter = 0;
+
+    // ---------------------------------------------------------------------
+    // INITIALISATION
+    // ---------------------------------------------------------------------
+    function init() {
+      loadState();
+      setTodayDate();
+      populateSaleMaterials();
+      addMaterialLine();
+      updateAccountUI();
+      updateNetworkUI();
+      updateNextReceiptPreview();
+      renderStock();
+      renderHistory();
+
+      window.addEventListener('online', updateNetworkUI);
+      window.addEventListener('offline', updateNetworkUI);
     }
 
-    function updatePreview() {
-      const w = parseFloat(weightEl.value) || 0;
-      const p = parseFloat(priceEl.value) || 0;
-      previewTotalEl.textContent = formatMoney(w * p);
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.error('Erreur lecture localStorage:', e);
+      }
     }
 
-    function saveTransactions() {
-      localStorage.setItem('metaux_transactions', JSON.stringify(transactions));
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Erreur de sauvegarde locale.', 'error');
+      }
+      updateNetworkUI();
+      updateNextReceiptPreview();
+    }
+
+    function setTodayDate() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('achat-date').value = today;
+    }
+
+    function isOnline() {
+      return navigator.onLine && !state.simulatedOffline;
+    }
+
+    function formatNumber(n) {
+      return Math.round(Number(n) || 0).toLocaleString('fr-FR');
+    }
+
+    function formatWeight(w) {
+      const num = Number(w) || 0;
+      return (Math.round(num * 100) / 100).toLocaleString('fr-FR');
+    }
+
+    function getNextReceiptNumber() {
+      const year = new Date().getFullYear();
+      const num = String(state.seq).padStart(4, '0');
+      return `REC-${year}-${num}`;
+    }
+
+    function updateNextReceiptPreview() {
+      const el = document.getElementById('next-receipt-preview');
+      if (el) el.textContent = getNextReceiptNumber();
+    }
+
+    // ---------------------------------------------------------------------
+    // NOTIFICATIONS TOAST
+    // ---------------------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white border-l-4 border-emerald-500',
+        error: 'bg-red-600 text-white border-l-4 border-red-900',
+        warning: 'bg-orange-500 text-white border-l-4 border-orange-800'
+      };
+      toast.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 ${colors[type] || colors.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // ---------------------------------------------------------------------
+    // NAVIGATION PAR ONGLETS
+    // ---------------------------------------------------------------------
+    function switchTab(tab) {
+      const tabs = ['achat', 'stock', 'historique', 'compte'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          navBtn.classList.remove('text-slate-500', 'font-medium');
+          navBtn.classList.add('text-emerald-600', 'font-bold');
+        } else {
+          navBtn.classList.remove('text-emerald-600', 'font-bold');
+          navBtn.classList.add('text-slate-500', 'font-medium');
+        }
+      });
+
+      if (tab === 'stock') renderStock();
+      if (tab === 'historique') renderHistory();
+      if (tab === 'compte') updateNetworkUI();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ---------------------------------------------------------------------
+    // GESTION DES LIGNES DE MATÉRIAUX (ACHAT)
+    // ---------------------------------------------------------------------
+    function addMaterialLine() {
+      lineCounter++;
+      const id = lineCounter;
+      const container = document.getElementById('materials-container');
+
+      const optionsHtml = MATERIALS_LIST.map(m => `<option value="${m}">${m}</option>`).join('');
+
+      const div = document.createElement('div');
+      div.id = `mat-line-${id}`;
+      div.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5';
+      div.innerHTML = `
+        <div class="flex items-center gap-2">
+          <select onchange="handleMaterialChange(${id})" id="mat-select-${id}" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+            ${optionsHtml}
+          </select>
+          <button type="button" onclick="removeMaterialLine(${id})" class="p-2 rounded-xl text-red-500 hover:bg-red-50 transition" title="Supprimer la ligne">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="mat-custom-wrap-${id}" class="hidden">
+          <input type="text" id="mat-custom-${id}" placeholder="Précisez le matériau..." class="w-full rounded-xl border border-emerald-400 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 items-end">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Poids net (kg)</label>
+            <input type="number" min="0" step="any" inputmode="decimal" id="mat-poids-${id}" placeholder="0" oninput="recalculateTotals()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Prix / kg (F)</label>
+            <input type="number" min="0" inputmode="numeric" id="mat-prix-${id}" placeholder="0" oninput="recalculateTotals()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div class="text-right pb-1.5">
+            <span class="block text-[10px] font-semibold text-slate-500">Montant</span>
+            <span id="mat-montant-${id}" class="text-sm font-extrabold font-mono text-slate-800">0 F</span>
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+      recalculateTotals();
+    }
+
+    function handleMaterialChange(id) {
+      const sel = document.getElementById(`mat-select-${id}`).value;
+      const wrap = document.getElementById(`mat-custom-wrap-${id}`);
+      wrap.classList.toggle('hidden', sel !== 'Autre');
+    }
+
+    function removeMaterialLine(id) {
+      const container = document.getElementById('materials-container');
+      if (container.children.length <= 1) {
+        showToast('Au moins une ligne de matériau est requise.', 'warning');
+        return;
+      }
+      document.getElementById(`mat-line-${id}`)?.remove();
+      recalculateTotals();
+    }
+
+    function getCurrentLines() {
+      const lines = [];
+      const nodes = document.querySelectorAll('#materials-container > div');
+      nodes.forEach(node => {
+        const id = node.id.replace('mat-line-', '');
+        const sel = document.getElementById(`mat-select-${id}`).value;
+        const custom = document.getElementById(`mat-custom-${id}`).value.trim();
+        const materiau = sel === 'Autre' ? (custom || 'Autre') : sel;
+        const poids = parseFloat(document.getElementById(`mat-poids-${id}`).value) || 0;
+        const prixKg = parseFloat(document.getElementById(`mat-prix-${id}`).value) || 0;
+        const montant = Math.round(poids * prixKg);
+        const mEl = document.getElementById(`mat-montant-${id}`);
+        if (mEl) mEl.textContent = `${formatNumber(montant)} F`;
+        lines.push({ materiau, poids, prixKg, montant });
+      });
+      return lines;
+    }
+
+    function recalculateTotals() {
+      const lines = getCurrentLines();
+      const totalPoids = lines.reduce((s, l) => s + l.poids, 0);
+      const totalBrut = lines.reduce((s, l) => s + l.montant, 0);
+      const avance = parseFloat(document.getElementById('achat-avance').value) || 0;
+      const autreLabel = document.getElementById('achat-autre-label').value.trim();
+      const autreSign = document.getElementById('achat-autre-sign').value;
+      const autreMontant = parseFloat(document.getElementById('achat-autre-montant').value) || 0;
+
+      const ajustement = autreSign === '+' ? autreMontant : -autreMontant;
+      const reste = totalBrut - avance + ajustement;
+
+      document.getElementById('sum-poids').textContent = `${formatWeight(totalPoids)} kg`;
+      document.getElementById('sum-brut').textContent = `${formatNumber(totalBrut)} FCFA`;
+      document.getElementById('sum-avance').textContent = `- ${formatNumber(avance)} FCFA`;
+
+      const autreRow = document.getElementById('sum-autre-row');
+      if (autreMontant > 0) {
+        autreRow.classList.remove('hidden');
+        document.getElementById('sum-autre-label-text').textContent = autreLabel || 'Autre montant';
+        document.getElementById('sum-autre-val').textContent = `${autreSign} ${formatNumber(autreMontant)} FCFA`;
+      } else {
+        autreRow.classList.add('hidden');
+      }
+
+      document.getElementById('sum-reste').textContent = `${formatNumber(reste)} FCFA`;
+      return { lines, totalPoids, totalBrut, avance, autreLabel, autreSign, autreMontant, reste };
+    }
+
+    // ---------------------------------------------------------------------
+    // ENREGISTREMENT D'UN ACHAT
+    // ---------------------------------------------------------------------
+    function savePurchase() {
+      const fournisseur = document.getElementById('achat-fournisseur').value.trim();
+      if (!fournisseur) {
+        showToast('Veuillez saisir le nom du fournisseur.', 'error');
+        document.getElementById('achat-fournisseur').focus();
+        return;
+      }
+
+      const calc = recalculateTotals();
+      const validLines = calc.lines.filter(l => l.poids > 0);
+      if (validLines.length === 0) {
+        showToast('Veuillez saisir un poids net supérieur à 0 kg.', 'error');
+        return;
+      }
+
+      const lieu = document.querySelector('input[name="lieu"]:checked')?.value || 'Parc';
+      const achat = {
+        id: getNextReceiptNumber(),
+        type: 'achat',
+        date: document.getElementById('achat-date').value || new Date().toISOString().split('T')[0],
+        createdAt: new Date().toISOString(),
+        acheteur: ACCOUNTS[state.currentAccount].name,
+        lieu,
+        fournisseur,
+        camion: document.getElementById('achat-camion').value.trim() || '-',
+        immat: document.getElementById('achat-immat').value.trim().toUpperCase() || '-',
+        lignes: validLines,
+        totalPoids: calc.totalPoids,
+        totalBrut: calc.totalBrut,
+        avance: calc.avance,
+        autreLabel: calc.autreLabel,
+        autreSign: calc.autreSign,
+        autreMontant: calc.autreMontant,
+        resteAPayer: calc.reste,
+        synced: isOnline()
+      };
+
+      state.transactions.unshift(achat);
+      state.seq++;
+      saveState();
+
+      // Réinitialiser le formulaire
+      document.getElementById('achat-fournisseur').value = '';
+      document.getElementById('achat-camion').value = '';
+      document.getElementById('achat-immat').value = '';
+      document.getElementById('achat-avance').value = '';
+      document.getElementById('achat-autre-label').value = '';
+      document.getElementById('achat-autre-montant').value = '';
+      document.getElementById('materials-container').innerHTML = '';
+      addMaterialLine();
+
+      showToast(achat.synced ? `Achat ${achat.id} enregistré.` : `Achat ${achat.id} enregistré (Hors ligne).`);
+      openReceiptModal(achat);
+    }
+
+    // ---------------------------------------------------------------------
+    // CALCUL DU STOCK COMMUN (JAMAIS NÉGATIF)
+    // ---------------------------------------------------------------------
+    function computeStock() {
+      const stock = {};
+      state.transactions.forEach(tx => {
+        if (tx.type === 'achat') {
+          tx.lignes.forEach(l => {
+            stock[l.materiau] = (stock[l.materiau] || 0) + Number(l.poids);
+          });
+        } else if (tx.type === 'vente') {
+          stock[tx.materiau] = (stock[tx.materiau] || 0) - Number(tx.poids);
+        }
+      });
+      // Sécurité anti-négatif à l'affichage
+      Object.keys(stock).forEach(k => {
+        if (stock[k] < 0) stock[k] = 0;
+      });
+      return stock;
+    }
+
+    function populateSaleMaterials() {
+      const sel = document.getElementById('vente-materiau');
+      const stock = computeStock();
+      const allMats = new Set([...MATERIALS_LIST.filter(m => m !== 'Autre'), ...Object.keys(stock)]);
+      sel.innerHTML = Array.from(allMats).map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    function renderStock() {
+      const stock = computeStock();
+      const list = document.getElementById('stock-list');
+      let totalKg = 0;
+
+      const entries = Object.entries(stock).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Aucun matériau en stock pour le moment.</p>`;
+      } else {
+        list.innerHTML = entries.map(([mat, kg]) => {
+          totalKg += kg;
+          const badgeClass = kg > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200';
+          return `
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-800">${mat}</span>
+              <span class="px-2.5 py-1 rounded-lg border text-xs font-bold font-mono ${badgeClass}">${formatWeight(kg)} kg</span>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('stock-total-kg').textContent = `${formatWeight(totalKg)} kg`;
+      populateSaleMaterials();
+    }
+
+    function saveSale() {
+      const materiau = document.getElementById('vente-materiau').value;
+      const poids = parseFloat(document.getElementById('vente-poids').value) || 0;
+      const prix = parseFloat(document.getElementById('vente-prix').value) || 0;
+      const client = document.getElementById('vente-client').value.trim() || 'Client divers';
+
+      if (poids <= 0) {
+        showToast('Veuillez saisir un poids de vente valide.', 'error');
+        return;
+      }
+
+      const stock = computeStock();
+      const dispo = stock[materiau] || 0;
+
+      // Blocage strict anti-négatif
+      if (poids > dispo) {
+        showToast(`Stock insuffisant pour ${materiau} ! Disponible : ${formatWeight(dispo)} kg.`, 'error');
+        return;
+      }
+
+      const vente = {
+        id: `VNT-${new Date().getFullYear()}-${String(state.seq).padStart(4, '0')}`,
+        type: 'vente',
+        date: new Date().toISOString().split('T')[0],
+        createdAt: new Date().toISOString(),
+        acheteur: ACCOUNTS[state.currentAccount].name,
+        materiau,
+        poids,
+        prixTotal: prix,
+        client,
+        synced: isOnline()
+      };
+
+      state.transactions.unshift(vente);
+      state.seq++;
+      saveState();
+
+      document.getElementById('vente-poids').value = '';
+      document.getElementById('vente-prix').value = '';
+      document.getElementById('vente-client').value = '';
+      renderStock();
+      showToast(`Vente de ${formatWeight(poids)} kg de ${materiau} enregistrée.`);
+    }
+
+    // ---------------------------------------------------------------------
+    // TICKET THERMIQUE 80 MM (DOUBLE EXEMPLAIRE : CLIENT + CAISSE)
+    // ---------------------------------------------------------------------
+    function buildSingleReceiptHTML(tx, copyLabel) {
+      const rows = tx.lignes.map(l => `
+        <tr>
+          <td class="py-0.5 pr-1 align-top">${l.materiau}</td>
+          <td class="py-0.5 text-right align-top whitespace-nowrap">${formatWeight(l.poids)}</td>
+          <td class="py-0.5 text-right align-top whitespace-nowrap">${formatNumber(l.prixKg)}</td>
+          <td class="py-0.5 text-right align-top whitespace-nowrap font-bold">${formatNumber(l.montant)}</td>
+        </tr>
+      `).join('');
+
+      const autreHtml = tx.autreMontant > 0
+        ? `<div class="flex justify-between"><span>${tx.autreLabel || 'Autre'} (${tx.autreSign})</span><span>${tx.autreSign}${formatNumber(tx.autreMontant)} F</span></div>`
+        : '';
+
+      return `
+        <div class="ticket-80mm border border-slate-300 shadow-sm p-3 mx-auto">
+          <div class="text-center font-bold text-sm tracking-wide">MÉTAL RECYCLAGE PRO</div>
+          <div class="text-center text-[10px]">Achat &amp; Vente de Métaux</div>
+          <div class="text-center font-bold text-[11px] mt-1 py-0.5 border border-black">${copyLabel}</div>
+
+          <div class="ticket-dashed my-2"></div>
+
+          <div class="space-y-0.5 text-[10px]">
+            <div class="flex justify-between"><span>N° Reçu :</span><span class="font-bold">${tx.id}</span></div>
+            <div class="flex justify-between"><span>Date :</span><span>${tx.date}</span></div>
+            <div class="flex justify-between"><span>Lieu :</span><span class="font-bold">${tx.lieu}</span></div>
+            <div class="flex justify-between"><span>Acheteur :</span><span>${tx.acheteur}</span></div>
+            <div class="flex justify-between"><span>Fournisseur :</span><span class="font-bold">${tx.fournisseur}</span></div>
+            <div class="flex justify-between"><span>Camion :</span><span>${tx.camion}</span></div>
+            <div class="flex justify-between"><span>Immat. :</span><span>${tx.immat}</span></div>
+          </div>
+
+          <div class="ticket-dashed my-2"></div>
+
+          <table class="w-full text-[10px] border-collapse">
+            <thead>
+              <tr class="border-b border-black">
+                <th class="text-left pb-1">Matériau</th>
+                <th class="text-right pb-1">Kg</th>
+                <th class="text-right pb-1">P/Kg</th>
+                <th class="text-right pb-1">Total</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+
+          <div class="ticket-dashed my-2"></div>
+
+          <div class="space-y-0.5 text-[10px]">
+            <div class="flex justify-between"><span>Poids total :</span><span class="font-bold">${formatWeight(tx.totalPoids)} kg</span></div>
+            <div class="flex justify-between"><span>Total brut :</span><span class="font-bold">${formatNumber(tx.totalBrut)} F</span></div>
+            <div class="flex justify-between"><span>Avance payée :</span><span>-${formatNumber(tx.avance)} F</span></div>
+            ${autreHtml}
+            <div class="ticket-dashed my-1"></div>
+            <div class="flex justify-between text-xs font-bold"><span>RESTE À PAYER</span><span>${formatNumber(tx.resteAPayer)} F</span></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mt-5 pt-2 text-center text-[9px]">
+            <div>
+              <div class="border-t border-black pt-1">Signature Chauffeur</div>
+            </div>
+            <div>
+              <div class="border-t border-black pt-1">Signature Responsable</div>
+            </div>
+          </div>
+
+          <div class="text-center text-[9px] mt-3">Merci de votre confiance</div>
+        </div>
+      `;
+    }
+
+    function openReceiptModal(tx) {
+      const content = document.getElementById('receipt-content');
+      content.innerHTML = `
+        ${buildSingleReceiptHTML(tx, 'COPIE CLIENT')}
+        <div class="page-break-cut text-center font-mono text-[10px] text-slate-600 py-3 tracking-widest">
+          ✂ - - - COUPE - - - ✂
+        </div>
+        ${buildSingleReceiptHTML(tx, 'COPIE CAISSE')}
+      `;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------------------
+    // HISTORIQUE, RÉIMPRESSION & SUPPRESSION (ADMIN SEULEMENT)
+    // ---------------------------------------------------------------------
+    function setHistoryFilter(f) {
+      historyFilter = f;
+      ['all', 'achat', 'vente'].forEach(k => {
+        const btn = document.getElementById(`filter-${k}`);
+        if (k === f) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200';
+        }
+      });
       renderHistory();
     }
 
-    function deleteTransaction(index) {
-      transactions.splice(index, 1);
-      saveTransactions();
-    }
-
     function renderHistory() {
-      countEl.textContent = transactions.length;
-      const sum = transactions.reduce((acc, t) => acc + t.total, 0);
-      grandTotalEl.textContent = formatMoney(sum);
+      const container = document.getElementById('history-list');
+      const isAdmin = ACCOUNTS[state.currentAccount].role === 'admin';
+      const list = state.transactions.filter(tx => historyFilter === 'all' || tx.type === historyFilter);
 
-      if (transactions.length === 0) {
-        historyListEl.innerHTML = '<p class="empty-msg">Aucune transaction enregistrée.</p>';
-        clearBtn.style.display = 'none';
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-400 border border-slate-200">Aucune opération enregistrée.</div>`;
         return;
       }
 
-      clearBtn.style.display = 'block';
-      historyListEl.innerHTML = '';
+      container.innerHTML = list.map(tx => {
+        const syncBadge = tx.synced
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Synchronisé</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-700">En attente (Hors ligne)</span>`;
 
-      transactions.forEach((t, index) => {
-        const item = document.createElement('div');
-        item.className = 'history-item';
-        item.innerHTML = `
-          <div class="history-info">
-            <strong>${t.metal} (${t.weight} kg)</strong>
-            <small>${formatMoney(t.price)}/kg • ${t.date}</small>
-          </div>
-          <div class="history-amount">
-            <span>${formatMoney(t.total)}</span>
-            <button type="button" class="btn-danger" data-index="${index}">Suppr.</button>
-          </div>
-        `;
-        historyListEl.appendChild(item);
-      });
+        const deleteBtn = isAdmin
+          ? `<button onclick="askDeleteTransaction('${tx.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-semibold">Supprimer</button>`
+          : `<button disabled title="Réservé à l'administrateur" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed">Supprimer</button>`;
 
-      historyListEl.querySelectorAll('.btn-danger').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          deleteTransaction(parseInt(btn.getAttribute('data-index'), 10));
-        });
-      });
+        if (tx.type === 'achat') {
+          return `
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-xs font-mono font-bold text-slate-900">${tx.id}</span>
+                  <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${tx.lieu}</span>
+                  <p class="text-sm font-bold text-slate-800 mt-0.5">${tx.fournisseur}</p>
+                  <p class="text-[11px] text-slate-500">${tx.date} • ${tx.lignes.length} ligne(s) • ${formatWeight(tx.totalPoids)} kg</p>
+                </div>
+                <div class="text-right space-y-1">
+                  ${syncBadge}
+                  <p class="text-sm font-extrabold font-mono text-emerald-700">${formatNumber(tx.resteAPayer)} F</p>
+                </div>
+              </div>
+              <div class="flex gap-2 pt-2 border-t border-slate-100 justify-end">
+                <button onclick="reprintById('${tx.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">Réimprimer</button>
+                ${deleteBtn}
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-orange-200 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-xs font-mono font-bold text-orange-700">${tx.id}</span>
+                  <span class="ml-1.5 px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 text-[10px] font-bold">VENTE</span>
+                  <p class="text-sm font-bold text-slate-800 mt-0.5">${tx.materiau} — ${formatWeight(tx.poids)} kg</p>
+                  <p class="text-[11px] text-slate-500">${tx.date} • Client : ${tx.client}</p>
+                </div>
+                <div class="text-right space-y-1">
+                  ${syncBadge}
+                  <p class="text-sm font-extrabold font-mono text-slate-800">${formatNumber(tx.prixTotal)} F</p>
+                </div>
+              </div>
+              <div class="flex gap-2 pt-2 border-t border-slate-100 justify-end">
+                ${deleteBtn}
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
     }
 
-    weightEl.addEventListener('input', updatePreview);
-    priceEl.addEventListener('input', updatePreview);
+    function reprintById(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (tx) openReceiptModal(tx);
+    }
 
-    addBtn.addEventListener('click', () => {
-      const metal = metalEl.value;
-      const weight = parseFloat(weightEl.value);
-      const price = parseFloat(priceEl.value);
-
-      if (!weight || weight <= 0 || !price || price <= 0) {
-        alert('Veuillez saisir un poids et un prix valides.');
+    let pendingDeleteId = null;
+    function askDeleteTransaction(id) {
+      if (ACCOUNTS[state.currentAccount].role !== 'admin') {
+        showToast('Seul l’administrateur peut supprimer.', 'error');
         return;
       }
+      pendingDeleteId = id;
+      document.getElementById('confirm-message').textContent = `Supprimer définitivement ${id} et mettre à jour le stock ?`;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        state.transactions = state.transactions.filter(t => t.id !== pendingDeleteId);
+        saveState();
+        renderHistory();
+        renderStock();
+        closeConfirmModal();
+        showToast(`Opération ${pendingDeleteId} supprimée.`);
+      };
+    }
 
-      const now = new Date();
-      const dateStr = now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingDeleteId = null;
+    }
 
-      transactions.unshift({
-        metal,
-        weight,
-        price,
-        total: weight * price,
-        date: dateStr
-      });
+    // ---------------------------------------------------------------------
+    // COMPTES, RÉSEAU & SYNCHRONISATION
+    // ---------------------------------------------------------------------
+    function changeAccount(accId) {
+      state.currentAccount = accId;
+      saveState();
+      updateAccountUI();
+      renderHistory();
+      showToast(`Connecté en tant que ${ACCOUNTS[accId].name}`);
+    }
 
-      weightEl.value = '';
-      priceEl.value = '';
-      updatePreview();
-      saveTransactions();
-    });
+    function updateAccountUI() {
+      const acc = ACCOUNTS[state.currentAccount];
+      document.getElementById('header-user-label').textContent = acc.name;
+      document.getElementById('achat-acheteur').value = acc.name;
+      document.getElementById('account-selector').value = acc.id;
+    }
 
-    clearBtn.addEventListener('click', () => {
-      if (confirm('Voulez-vous vraiment supprimer tout l’historique ?')) {
-        transactions = [];
-        saveTransactions();
+    function toggleOfflineSimulation() {
+      state.simulatedOffline = !state.simulatedOffline;
+      saveState();
+      updateNetworkUI();
+      showToast(state.simulatedOffline ? 'Mode Hors ligne simulé activé.' : 'Retour en ligne.', state.simulatedOffline ? 'warning' : 'success');
+    }
+
+    function updateNetworkUI() {
+      const online = isOnline();
+      const unsynced = state.transactions.filter(t => !t.synced).length;
+
+      document.getElementById('network-dot').className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-400' : 'bg-orange-400'}`;
+      document.getElementById('network-text').textContent = online ? 'En ligne' : 'Hors ligne';
+
+      const badge = document.getElementById('unsynced-badge');
+      badge.textContent = unsynced;
+      badge.classList.toggle('hidden', unsynced === 0);
+
+      const banner = document.getElementById('sync-banner');
+      if (unsynced > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('sync-banner-text').textContent = `${unsynced} opération(s) non synchronisée(s).`;
+      } else {
+        banner.classList.add('hidden');
       }
-    });
 
-    renderHistory();
+      document.getElementById('compte-network-status').textContent = online ? 'En ligne' : 'Hors ligne';
+      document.getElementById('compte-network-status').className = online ? 'font-bold text-emerald-600' : 'font-bold text-orange-600';
+      document.getElementById('compte-unsynced-count').textContent = unsynced;
+      document.getElementById('btn-sim-offline').textContent = state.simulatedOffline ? 'Repasser En ligne' : 'Simuler Hors ligne';
+    }
+
+    function simulateSync() {
+      if (!isOnline()) {
+        showToast('Impossible de synchroniser : vous êtes hors ligne.', 'warning');
+        return;
+      }
+      let count = 0;
+      state.transactions.forEach(t => {
+        if (!t.synced) {
+          t.synced = true;
+          count++;
+        }
+      });
+      saveState();
+      renderHistory();
+      showToast(count > 0 ? `${count} opération(s) synchronisée(s) sans doublon.` : 'Tout est déjà synchronisé.');
+    }
+
+    // ---------------------------------------------------------------------
+    // EXPORTS EXCEL (CSV UTF-8 BOM) & JSON
+    // ---------------------------------------------------------------------
+    function exportCSV() {
+      const achats = state.transactions.filter(t => t.type === 'achat');
+      if (achats.length === 0) {
+        showToast('Aucun achat à exporter.', 'warning');
+        return;
+      }
+      const header = ['N° Reçu', 'Date', 'Lieu', 'Acheteur', 'Fournisseur', 'Camion', 'Immatriculation', 'Poids Total (kg)', 'Total Brut (FCFA)', 'Avance (FCFA)', 'Autre Libellé', 'Autre Montant', 'Reste à Payer (FCFA)', 'Synchronisé'];
+      const rows = achats.map(a => [
+        a.id, a.date, a.lieu, a.acheteur, a.fournisseur, a.camion, a.immat,
+        a.totalPoids, a.totalBrut, a.avance, a.autreLabel || '',
+        a.autreMontant ? `${a.autreSign}${a.autreMontant}` : 0,
+        a.resteAPayer, a.synced ? 'Oui' : 'Non'
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
+
+      const csvContent = '\uFEFF' + [header.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, `achats_metaux_${new Date().toISOString().split('T')[0]}.csv`);
+      showToast('Export Excel / CSV téléchargé.');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, `sauvegarde_metaux_${new Date().toISOString().split('T')[0]}.json`);
+      showToast('Sauvegarde JSON téléchargée.');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ---------------------------------------------------------------------
+    // DONNÉES D'EXEMPLE POUR TEST RAPIDE
+    // ---------------------------------------------------------------------
+    function loadSampleData() {
+      const today = new Date().toISOString().split('T')[0];
+      state.transactions.unshift(
+        {
+          id: getNextReceiptNumber(),
+          type: 'achat',
+          date: today,
+          createdAt: new Date().toISOString(),
+          acheteur: 'Employé 1 (Parc)',
+          lieu: 'Parc',
+          fournisseur: 'Moussa Kaboré',
+          camion: 'Benne Isuzu',
+          immat: '11 HJ 3024 BF',
+          lignes: [
+            { materiau: 'Fer', poids: 450, prixKg: 175, montant: 78750 },
+            { materiau: 'Cuivre', poids: 12, prixKg: 3500, montant: 42000 }
+          ],
+          totalPoids: 462,
+          totalBrut: 120750,
+          avance: 20000,
+          autreLabel: 'Transport',
+          autreSign: '-',
+          autreMontant: 5000,
+          resteAPayer: 95750,
+          synced: true
+        }
+      );
+      state.seq++;
+      state.transactions.unshift(
+        {
+          id: getNextReceiptNumber(),
+          type: 'achat',
+          date: today,
+          createdAt: new Date().toISOString(),
+          acheteur: 'Employé 2 (Usine)',
+          lieu: 'Usine',
+          fournisseur: 'Awa Ouédraogo',
+          camion: 'Tricycle',
+          immat: 'N/A',
+          lignes: [
+            { materiau: 'Alu', poids: 35, prixKg: 800, montant: 28000 },
+            { materiau: 'Grosse batterie', poids: 20, prixKg: 500, montant: 10000 }
+          ],
+          totalPoids: 55,
+          totalBrut: 38000,
+          avance: 0,
+          autreLabel: '',
+          autreSign: '-',
+          autreMontant: 0,
+          resteAPayer: 38000,
+          synced: false
+        }
+      );
+      state.seq++;
+      saveState();
+      renderStock();
+      renderHistory();
+      showToast('Données d’exemple chargées.');
+    }
+
+    // Lancement
+    window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>

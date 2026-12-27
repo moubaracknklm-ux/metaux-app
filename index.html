@@ -1281,25 +1281,122 @@
   </script>
 <script>
 window.imprimerRecuRawBT = function () {
-  var fenetre = document.getElementById('receipt-modal');
-  var texte = fenetre ? fenetre.innerText : '';
-  texte = texte
-    .replace(/Imprimer\s*\(RawBT 80 mm\)/gi, '')
-    .replace(/Fermer/gi, '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7e\r\n]/g, ' ')
-    .trim();
+  var ESC = '\x1b';
+  var GS  = '\x1d';
+  var COLS = 48; // 80 mm en police A
 
-  if (!texte) {
+  var modal = document.getElementById('receipt-modal');
+  var zone  = (modal && modal.querySelector('#receipt-content')) || document.getElementById('receipt-content') || modal;
+  if (!zone) {
     alert('Aucun texte de recu trouve.');
     return;
   }
 
-  var octets = new Uint8Array(texte.length);
-  for (var i = 0; i < texte.length; i++) {
-    octets[i] = texte.charCodeAt(i) & 0xff;
+  function clean(s) {
+    return String(s || '')
+      .replace(/\u00a0/g, ' ')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^\x20-\x7e]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
+
+  function center(txt) {
+    txt = clean(txt).slice(0, COLS);
+    var pad = Math.max(0, Math.floor((COLS - txt.length) / 2));
+    return ' '.repeat(pad) + txt + '\n';
+  }
+
+  function lr(left, right) {
+    left  = clean(left);
+    right = clean(right);
+    if (!right) return left.slice(0, COLS) + '\n';
+    var space = COLS - left.length - right.length;
+    if (space < 1) {
+      left = left.slice(0, Math.max(0, COLS - right.length - 1));
+      space = 1;
+    }
+    return left + ' '.repeat(space) + right + '\n';
+  }
+
+  function line(ch) {
+    return String(ch || '-').repeat(COLS) + '\n';
+  }
+
+  var boldOn  = ESC + 'E' + '\x01';
+  var boldOff = ESC + 'E' + '\x00';
+  var bigOn   = GS  + '!' + '\x10'; // double largeur
+  var norm    = GS  + '!' + '\x00';
+  var cut     = GS  + 'V' + '\x42' + '\x03';
+
+  var out = ESC + '@' + ESC + 'a' + '\x00' + norm;
+
+  // On lit les blocs de copie s'ils existent, sinon repli sur le texte
+  var copies = zone.querySelectorAll('[data-copy], .receipt-copy, .ticket-copy');
+  var blocks = copies.length ? Array.prototype.slice.call(copies) : [zone];
+
+  blocks.forEach(function (blk, idx) {
+    var txt = blk.innerText || blk.textContent || '';
+    var rows = txt.split(/\r?\n/).map(clean).filter(function (r) {
+      return r && !/^apercu ticket thermique/i.test(r) && !/^imprimer/i.test(r) && r !== 'Fermer' && !/^x\s*-/i.test(r);
+    });
+
+    out += bigOn + boldOn + center('METAL RECYCLAGE PRO') + norm + boldOff;
+    out += center('Achat & Vente de Metaux');
+    out += line('=');
+
+    var inTable = false;
+    rows.forEach(function (r) {
+      if (/^(COPIE\s+(CLIENT|CAISSE))/i.test(r)) {
+        out += boldOn + center('[ ' + r + ' ]') + boldOff + line('-');
+        return;
+      }
+      if (/^METAL RECYCLAGE PRO$/i.test(r) || /^Achat & Vente de Metaux$/i.test(r)) {
+        return;
+      }
+
+      // Lignes "Cle : Valeur"
+      var m = r.match(/^(.+?)\s*:\s*(.+)$/);
+      if (m) {
+        var isReste = /reste\s*a\s*payer/i.test(m[1]);
+        if (isReste) out += boldOn;
+        out += lr(m[1] + ' :', m[2]);
+        if (isReste) out += boldOff;
+        return;
+      }
+
+      // En-tete tableau Materiau / Kg / P/Kg / Total
+      if (/^Materiau\s+Kg\s+P\/Kg\s+Total$/i.test(r)) {
+        out += line('-');
+        out += boldOn + lr('Materiau', 'Kg   P/Kg    Total') + boldOff;
+        out += line('-');
+        inTable = true;
+        return;
+      }
+
+      // Ligne article "Acier 10 155 1 550"
+      var item = r.match(/^([A-Za-z]+)\s+(\d+)\s+(\d+)\s+(\d[\d\s]*)$/);
+      if (item) {
+        var rightCols = (item[2] + '  ' + item[3] + '  ' + item[4]).replace(/\s+/g, ' ');
+        out += lr(item[1], rightCols);
+        if (inTable) out += line('-');
+        return;
+      }
+
+      out += center(r);
+    });
+
+    out += '\n\n';
+    if (idx < blocks.length - 1) {
+      out += center('- - - COUPE - - -') + '\n\n';
+    }
+  });
+
+  out += '\n\n' + cut;
+
+  var octets = new Uint8Array(out.length);
+  for (var i = 0; i < out.length; i++) octets[i] = out.charCodeAt(i) & 0xff;
 
   var binaire = '';
   for (var j = 0; j < octets.length; j += 0x8000) {
@@ -1309,6 +1406,7 @@ window.imprimerRecuRawBT = function () {
   window.location.href = 'rawbt:base64,' + btoa(binaire);
 };
 </script>
+
 
 </body>
 </html>

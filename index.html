@@ -471,12 +471,16 @@
       </div>
 
       <div class="p-3 bg-white border-t border-slate-200 flex gap-2 no-print">
-        <button type="button" onclick="imprimerRecuRawBT()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition active:scale-[0.98]">
+                                <button type="button" onclick="imprimerRecuRawBT()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition active:scale-[0.99]">
           Imprimer (RawBT 80 mm)
         </button>
-        <button type="button" onclick="closeReceiptModal()" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+        <button type="button" onclick="window.print()" class="px-4 py-3 rounded-xl font-bold bg-slate-200 text-slate-800">PDF</button>
+
+        <button type="button" onclick="closeReceiptModal()" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm">
           Fermer
         </button>
+
+
       </div>
     </div>
   </div>

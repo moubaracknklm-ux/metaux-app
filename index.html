@@ -471,8 +471,8 @@
       </div>
 
       <div class="p-3 bg-white border-t border-slate-200 flex gap-2 no-print">
-        <button type="button" onclick="window.print()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition active:scale-[0.98]">
-          Imprimer (80 mm / Wi-Fi / PDF)
+        <button type="button" onclick="imprimerRecuRawBT()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition active:scale-[0.98]">
+          Imprimer (RawBT 80 mm)
         </button>
         <button type="button" onclick="closeReceiptModal()" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
           Fermer
@@ -1279,5 +1279,76 @@
     // Lancement
     window.addEventListener('DOMContentLoaded', init);
   </script>
+<script>
+(() => {
+  const ESC = '\x1b';
+  const GS  = '\x1d';
+  const COLS = 48;
+
+  const CMD = {
+    init:    ESC + '@',
+    center:  ESC + 'a' + '\x01',
+    left:    ESC + 'a' + '\x00',
+    boldOn:  ESC + 'E' + '\x01',
+    boldOff: ESC + 'E' + '\x00',
+    normal:  GS  + '!' + '\x00',
+    tall:    GS  + '!' + '\x01',
+    big:     GS  + '!' + '\x11',
+    cut:     GS  + 'V' + '\x42' + '\x03'
+  };
+
+  function sansAccents(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^\x20-\x7e]/g, ' ');
+  }
+
+  function toBase64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+
+  window.imprimerRecuRawBT = function () {
+    if (!/Android/i.test(navigator.userAgent)) {
+      window.print();
+      return;
+    }
+
+    const zone = document.getElementById('receipt-content');
+    const texteBrut = zone ? zone.innerText : '';
+    const lignes = sansAccents(texteBrut)
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean);
+
+    let out = '';
+    out += CMD.init;
+    out += CMD.center + CMD.boldOn + CMD.big + 'METAL RECYCLAGE PRO\n';
+    out += CMD.normal + CMD.boldOff;
+    out += '='.repeat(COLS) + '\n';
+
+    out += CMD.left + CMD.boldOn + CMD.tall;
+    for (const ligne of lignes) {
+      if (/^(TOTAL|SOLDE|RESTE|AVANCE|RECU)/i.test(ligne)) {
+        out += CMD.boldOn + CMD.tall + ligne.slice(0, COLS) + '\n' + CMD.normal + CMD.boldOff;
+      } else {
+        out += CMD.normal + ligne.slice(0, COLS) + '\n';
+      }
+    }
+
+    out += '\n\n';
+    out += CMD.cut;
+
+    const bytes = new Uint8Array(out.length);
+    for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 0xff;
+
+    window.location.href = 'rawbt:base64,' + toBase64(bytes);
+  };
+})();
+</script>
 </body>
 </html>

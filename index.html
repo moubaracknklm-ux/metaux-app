@@ -1280,75 +1280,35 @@
     window.addEventListener('DOMContentLoaded', init);
   </script>
 <script>
-(() => {
-  const ESC = '\x1b';
-  const GS  = '\x1d';
-  const COLS = 48;
+window.imprimerRecuRawBT = function () {
+  var fenetre = document.getElementById('receipt-modal');
+  var texte = fenetre ? fenetre.innerText : '';
+  texte = texte
+    .replace(/Imprimer\s*\(RawBT 80 mm\)/gi, '')
+    .replace(/Fermer/gi, '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7e\r\n]/g, ' ')
+    .trim();
 
-  const CMD = {
-    init:    ESC + '@',
-    center:  ESC + 'a' + '\x01',
-    left:    ESC + 'a' + '\x00',
-    boldOn:  ESC + 'E' + '\x01',
-    boldOff: ESC + 'E' + '\x00',
-    normal:  GS  + '!' + '\x00',
-    tall:    GS  + '!' + '\x01',
-    big:     GS  + '!' + '\x11',
-    cut:     GS  + 'V' + '\x42' + '\x03'
-  };
-
-  function sansAccents(str) {
-    return String(str || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^\x20-\x7e]/g, ' ');
+  if (!texte) {
+    alert('Aucun texte de recu trouve.');
+    return;
   }
 
-  function toBase64(bytes) {
-    let bin = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    }
-    return btoa(bin);
+  var octets = new Uint8Array(texte.length);
+  for (var i = 0; i < texte.length; i++) {
+    octets[i] = texte.charCodeAt(i) & 0xff;
   }
 
-  window.imprimerRecuRawBT = function () {
-    if (!/Android/i.test(navigator.userAgent)) {
-      window.print();
-      return;
-    }
+  var binaire = '';
+  for (var j = 0; j < octets.length; j += 0x8000) {
+    binaire += String.fromCharCode.apply(null, octets.subarray(j, j + 0x8000));
+  }
 
-    const zone = document.getElementById('receipt-content');
-    const texteBrut = zone ? zone.innerText : '';
-    const lignes = sansAccents(texteBrut)
-      .split(/\r?\n/)
-      .map(l => l.trim())
-      .filter(Boolean);
-
-    let out = '';
-    out += CMD.init;
-    out += CMD.center + CMD.boldOn + CMD.big + 'METAL RECYCLAGE PRO\n';
-    out += CMD.normal + CMD.boldOff;
-    out += '='.repeat(COLS) + '\n';
-
-    out += CMD.left + CMD.boldOn + CMD.tall;
-    for (const ligne of lignes) {
-      if (/^(TOTAL|SOLDE|RESTE|AVANCE|RECU)/i.test(ligne)) {
-        out += CMD.boldOn + CMD.tall + ligne.slice(0, COLS) + '\n' + CMD.normal + CMD.boldOff;
-      } else {
-        out += CMD.normal + ligne.slice(0, COLS) + '\n';
-      }
-    }
-
-    out += '\n\n';
-    out += CMD.cut;
-
-    const bytes = new Uint8Array(out.length);
-    for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 0xff;
-
-    window.location.href = 'rawbt:base64,' + toBase64(bytes);
-  };
-})();
+  window.location.href = 'rawbt:base64,' + btoa(binaire);
+};
 </script>
+
 </body>
 </html>
